@@ -1,3 +1,21 @@
+pstoedit (4.4-1) unstable; urgency=medium
+
+  * New upstream release
+  * Remove upstreamed quilt patches
+  * Bump to debhelper compat level 14
+    - drop relationship substvars now applied automatically
+  * Drop docbook-to-man build dependency, unused
+  * Drop ancient libpstoedit0 and libpstoedit0c2 Conflicts/Replaces
+  * Drop reproducible=+fixfilepath, now dpkg default
+  * Drop obsolete debian/buildinfo from debian/clean
+  * Drop source lintian override, doc/pstoedit.htm no longer in tarball
+  * Fix upstream branch name in debian/gbp.conf
+  * Update debian/upstream/metadata to point at GitHub
+  * Update upstream copyright years
+  * wrap-and-sort -ast
+
+ -- Barak A. Pearlmutter <bap@debian.org>  Mon, 07 Dec 2026 21:27:29 +0000
+
 pstoedit (4.3-2) unstable; urgency=medium
 
   * quilt patches

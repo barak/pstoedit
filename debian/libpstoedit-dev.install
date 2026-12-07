@@ -1,4 +1,4 @@
 usr/include/pstoedit/*
-usr/lib/*/pkgconfig/pstoedit.pc
 usr/lib/*/lib*.so
+usr/lib/*/pkgconfig/pstoedit.pc
 usr/lib/*/pstoedit/*.la

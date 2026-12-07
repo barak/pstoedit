@@ -3,7 +3,7 @@ Source: http://www.pstoedit.net/pstoedit
 Upstream-Name: pstoedit
 
 Files: *
-Copyright: 1993-2023, Wolfgang Glunz <wglunz@pstoedit.net>
+Copyright: 1993-2026, Wolfgang Glunz <wglunz@pstoedit.net>
 License: GPL-2+
 
 Files: othersrc/gsdllinc/wgsver.c
