@@ -2,7 +2,7 @@
    drvbase.cpp : This file is part of pstoedit
    Basic, driver independent output routines
 
-   Copyright (C) 1993 - 2024 Wolfgang Glunz, wglunz35_AT_pstoedit.net
+   Copyright (C) 1993 - 2026 Wolfgang Glunz, wglunz35_AT_pstoedit.net
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -154,7 +154,7 @@ saveRestoreInfo(nullptr), currentSaveLevel(&saveRestoreInfo), page_empty(true), 
 		}
 	}
 
-    // now call the driver specific option parser.
+        // now call the driver specific option parser.
 	// Note: derived driver object does not yet exist at this point. 
 	// we are in base class ctor here. See also comment for
 	// constructBase
@@ -755,7 +755,7 @@ nrOfEntries(-1), numbers(nullptr), offset(0)
 		// now get the numbers
 		// repeat the numbers, if number of entries is odd
 		const unsigned int rep = nrOfEntries % 2;	// rep is 1 for odd numbers 0 for even
-		const size_t len = nrOfEntries * (rep + 1);
+		const size_t len = static_cast<size_t>(nrOfEntries) * static_cast<size_t>(rep + 1);
 		numbers = new float[len];
 		unsigned int cur = 0;
 #if 1
@@ -1608,11 +1608,11 @@ DescriptionRegister & DescriptionRegister::getInstance()
 
 // Implementation of SingleTon "Objects".
 
-BBox * drvbase::bboxes() {	// array of bboxes - maxpages long
+std::vector<BBox>& drvbase::bboxes() {
 #ifdef SINGLETONSONHEAP
 	static BBox * dummy = new BBox[maxPages];	return dummy;
 #else
-	static BBox dummy[maxPages]; return &(dummy[0]);
+	static std::vector<BBox> the_bboxes; return the_bboxes;
 #endif
 }
 
