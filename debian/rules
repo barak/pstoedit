@@ -17,8 +17,11 @@ endif
 execute_after_dh_auto_install:
 	@echo "Clearing .la files dependency_libs fields per Debian policy"
 	sed --in-place "/dependency_libs/ s/'.*'/''/" $(CURDIR)/debian/tmp/usr/lib/$(DEB_HOST_MULTIARCH)/pstoedit/*.la
-	@echo "Clear rpath in GUI executable; remove if build system starts doing this itself."
-	-chrpath --delete debian/tmp/usr/bin/PstoeditQtGui
+
+# Run the upstream tests (test/runtests.sh) with an empty fontmap, so
+# any fontmaps installed on the build system are not picked up.
+override_dh_auto_test:
+	dh_auto_test -- PSTOEDIT=$(CURDIR)/src/pstoedit PROG=$(CURDIR)/debian/tests/pstoedit-nofontmap
 
 override_dh_installchangelogs:
 	dh_installchangelogs doc/changelog.htm

@@ -1,0 +1,17 @@
+From: Barak A. Pearlmutter <bap@debian.org>
+Subject: Do not link GUI with rpath to the build directory
+ The rpath pointing into the build tree ends up in the installed
+ PstoeditQtGui executable.
+Forwarded: no
+
+--- a/QT/PstoeditQtGui/PstoeditQtGui.pro
++++ b/QT/PstoeditQtGui/PstoeditQtGui.pro
+@@ -20,7 +20,7 @@
+ 
+ RESOURCES += PstoeditQtGui.qrc
+ 
+-LIBS +=  -Wl,-rpath,`pwd`/../../src/.libs/ -L../../src/.libs -lpstoedit
++LIBS +=  -L../../src/.libs -lpstoedit
+ QMAKE_LFLAGS += $$(LDFLAGS)
+ QMAKE_CFLAGS += $$(CFLAGS)
+ QMAKE_CXXFLAGS += $$(CXXFLAGS)

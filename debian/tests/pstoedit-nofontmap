@@ -1,0 +1,6 @@
+#!/bin/sh
+# Run pstoedit with an empty fontmap, so that the driver specific
+# fontmaps in /usr/share/pstoedit (e.g. svg.fmp) are not loaded.
+# The golden files in test/golden were made without them.
+# Used as PROG for test/runtests.sh, at build time and by autopkgtest.
+exec "${PSTOEDIT:-pstoedit}" -fontmap /dev/null "$@"

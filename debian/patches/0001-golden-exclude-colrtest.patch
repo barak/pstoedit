@@ -1,0 +1,14 @@
+From: Barak A. Pearlmutter <bap@debian.org>
+Subject: Exclude svg/colrtest from golden file comparison
+ On i386 the last digit of some coordinates in the svg output for
+ colrtest.ps differs from the golden file, e.g. 93.6016 vs 93.6015.
+ Exclude it from the byte-by-byte comparison, like svg/spiral.
+Forwarded: no
+
+--- a/test/golden/EXCLUDE
++++ b/test/golden/EXCLUDE
+@@ -3,3 +3,4 @@
+ # Everything after a # is a comment. Please give a reason for every entry.
+ 
+ svg/spiral   # the last digit of some coordinates differs between machines
++svg/colrtest # the last digit of some coordinates differs between machines (i386)

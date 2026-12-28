@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run the upstream test suite against the installed pstoedit.
+set -e
+srcdir=$(pwd)
+cd "${AUTOPKGTEST_TMP}"
+export PSTOEDIT=/usr/bin/pstoedit
+export PROG="${srcdir}/debian/tests/pstoedit-nofontmap"
+export top_srcdir="${srcdir}"
+export top_builddir="${AUTOPKGTEST_TMP}"
+# pstoedit prints its banner on stderr; the result is in the exit code
+exec sh "${srcdir}/test/runtests.sh" 2>&1
