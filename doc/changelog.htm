@@ -9,18 +9,28 @@
 
     <h1>Changelog for pstoedit</h1>
 
+    <h2>New or changed in 4.5:</h2>
+    <ul>
+        <li>added possibility into GUI to save/load options to/from file.</li>
+        <li>several stability improvements as proposed by Claude.</li>
+        <li>add a deep sweep test running all drivers against all example files.</li>
+        <li>clean some ASAN and UBSAN issues. Thanks Claude for proposing these runs.</li>
+        <li>support for homebrew and macos in github workflow and documentation.</li>
+        <li>correct spelling issues reported by codespell.</li>
+    </ul>
+
     <h2>New or changed in 4.4:</h2>
     <ul>
-        <li>Upgrade to Qt version 6.11</li>
-        <li>code cleanup - remove some commented old code </li>
-        <li>fixed some warnings from github static checkers</li>
-        <li>fixed several spelling issues</li>
-        <li>check for autoconf-archive package now needed by configure</li>
-        <li>make github's distcheck work</li>
-        <li>fix some pkg-config file issues</li>
-        <li>fix -L flags for linking GUI under Linux</li>
-        <li>adapt autoconf to gcc 16 - thanks to Barak</li>
-        <li>fix a buffer overflow issue - thanks to Burak Sakızcı</li>
+        <li>Upgrade to Qt version 6.11.</li>
+        <li>code cleanup - remove some commented old code.</li>
+        <li>fixed some warnings from github static checkers.</li>
+        <li>fixed several spelling issues.</li>
+        <li>check for autoconf-archive package now needed by configure.</li>
+        <li>make github's distcheck work.</li>
+        <li>fix some pkg-config file issues.</li>
+        <li>fix -L flags for linking GUI under Linux.</li>
+        <li>adapt autoconf to gcc 16 - thanks to Barak.</li>
+        <li>fix a buffer overflow issue - thanks to Burak Sakızcı.</li>
     </ul>
 
     <h2>New or changed in 4.3:</h2>
@@ -614,7 +624,7 @@
             made the source code almost clean concerning FlexeLint messages (By the way, I like this
             tool- see <a href="http://www.gimpel.com">www.gimpel.com</a> )
         </li>
-        <li>addes some assertions in to the code to further runtime checking</li>
+        <li>added some assertions into the code to further runtime checking</li>
         <li>
             added a %TGIF header to support the Unix file command. (Thanks to <a href="mailto:Gintautas.Grigelionis_AT_ki.ericsson.se">Gintautas.Grigelionis_AT_ki.ericsson.se</a>)
         </li>
@@ -754,7 +764,7 @@
             individual placement of each character within a string.
         </li>
         <li>
-            the tgif backend now supports arbitray streched text. The text placement is currently
+            the tgif backend now supports arbitrary stretched text. The text placement is currently
             not fully correct. This problem will probably be fixed in tgif 4.1.26.
         </li>
     </ul>
@@ -832,7 +842,7 @@
         <li>
             added an option to the TGIF backend to generate HREF attributes for each text element
             (proposed by Tobias Buchal <a href="mailto:buchal41_AT_che41a0.der.edf.fr">buchal41_AT_che41a0.der.edf.fr</a>).
-            This is still in an experimenal stage!
+            This is still in an experimental stage!
         </li>
         <li>
             added an option (-nc) to force the replacement of curves with line segments even for
@@ -866,7 +876,7 @@
         <li>bux fix in documentation (-fontmap instead of -mapfile).</li>
         <li>added some support for easier retrieval of dash patterns from within backends.</li>
         <li>
-            extended the check for "mergable" path to include also eofilled paths and
+            extended the check for "mergeable" path to include also eofilled paths and
             made pathsCanBeMerged virtual so it can be overloaded by a specific backend.
         </li>
         <li>
@@ -908,7 +918,7 @@
         </li>
         <li>
             Burkhard Plaum <a href="mailto:(plaum_AT_IPF.Uni-Stuttgart.de">(plaum_AT_IPF.Uni-Stuttgart.de</a>)
-            added support for complex filled paths (paths consisting of an arbitraty sequence of
+            added support for complex filled paths (paths consisting of an arbitrary sequence of
             moveto, lineto and curveto in combination with fill and eofill) to the xfig backend. In
             future, this will be made available to other backend that don't support such paths as
             well. In order to activate this feature you need to specify the -ssp (simulate sub paths)

@@ -179,10 +179,10 @@ clanganalyze:
         done
 
 clang-tidy_allinone:
-	clang-tidy  -checks='*' ${SOURCES} --  -std=c++11 `sh ./get_D_and_I_options.sh ${AM_CPPFLAGS}`
+	clang-tidy  -checks='*' ${SOURCES} --  -std=c++17 `sh ./get_D_and_I_options.sh ${AM_CPPFLAGS}`
 
 clang-tidy_single:
 	for f in `ls ${SOURCES} | grep -v \.h | sort -u` ; do \
           echo "checking $$f"; \
-          clang-tidy  -checks='*' $$f  -- -std=c++11 `sh ./get_D_and_I_options.sh ${AM_CPPFLAGS}` ; \
+          clang-tidy  -checks='*' $$f  -- -std=c++17 `sh ./get_D_and_I_options.sh ${AM_CPPFLAGS}` ; \
         done

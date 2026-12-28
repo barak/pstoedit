@@ -71,6 +71,8 @@ PstoeditQtGui::PstoeditQtGui(int argc_p, char ** argv_p, std::ostream& logStream
 	ui.logWidget->setReadOnly(true);
 	QObject::connect(ui.actionQuit, &QAction::triggered, this, &PstoeditQtGui::quit);
 	QObject::connect(ui.actionSelectFiles, &QAction::triggered, this, &PstoeditQtGui::getInputFiles);
+	QObject::connect(ui.actionLoad_options_from_file, &QAction::triggered, this, &PstoeditQtGui::LoadOptionsFromFile);
+	QObject::connect(ui.actionSave_options_to_file, &QAction::triggered, this, &PstoeditQtGui::SaveChangedOptions);
 	QObject::connect(ui.actionOpen_Help_Manual, &QAction::triggered, this, &PstoeditQtGui::OpenGUIHelpDocument);
 	QObject::connect(ui.actionCheck_for_Updates, &QAction::triggered, this, &PstoeditQtGui::CheckForUpdates);
 	QObject::connect(ui.actionGet_Support_or_open_a_Ticket, &QAction::triggered, this, &PstoeditQtGui::Get_Support_or_open_a_Ticket);
@@ -118,7 +120,7 @@ void PstoeditQtGui::fillTabWithOptions(int new_tab_index, ProgramOptions* option
 {
 	QWidget* cur_sheet = ui.tabWidget->widget(new_tab_index);
 	if (cur_sheet) {
-		const unsigned int nrOfOptions = options->numberOfOptions();
+		const unsigned int nrOfOptions = (unsigned int)(options->numberOfOptions());
 		//	logStream << "nr of options: " << nrOfOptions << endl;
 		for (unsigned int i = 0; i < nrOfOptions; i++) {
 			OptionBase* iterator = options->iThOption(i);
@@ -223,8 +225,16 @@ void PstoeditQtGui::transferOptionValuesFromGui() {
 
 void PstoeditQtGui::transferOptionValuesToGui() {
 	for (const auto& binder : widgetsToOptions) {
-		// logStream << "transferring value for " << binder->theOption->flag << endl;
+		logStream << "transferring value for " << binder->theOption->flag << endl;
 		binder->transferValueToGUI();
+	}
+}
+void PstoeditQtGui::transferOptionValueToGui(OptionBase* option) {
+	for (const auto& binder : widgetsToOptions) {
+		if (binder->theOption == option) {
+			logStream << "transferring value for " << binder->theOption->flag << endl;
+			binder->transferValueToGUI();
+		}
 	}
 }
 
@@ -343,18 +353,6 @@ void PstoeditQtGui::createMainDialogAndTabs() {
 	connect(startStopButton, &QPushButton::released, this, &PstoeditQtGui::startOrStopConversion);
 	updateStartStopButton(ButtonState::FullyDisabled);
 
-#if 0
-	// TEST ONLY
-	dumpButton = new QPushButton("Dump changed options");
-	ui.formLayout->addRow(dumpButton);
-	connect(dumpButton, &QPushButton::clicked, this, &PstoeditQtGui::SaveChangedOptions);
-
-	loadButton = new QPushButton("Load options from file");
-	ui.formLayout->addRow(loadButton);
-	connect(loadButton, &QPushButton::clicked, this, &PstoeditQtGui::LoadOptionsFromFile);
-	//END TEST ONLY
-#endif
-
 	QPushButton* quitButton = new QPushButton("Quit");
 	ui.formLayout->addRow(quitButton);
 	connect(quitButton, &QPushButton::clicked, this, &PstoeditQtGui::quit, Qt::QueuedConnection);
@@ -370,8 +368,7 @@ void PstoeditQtGui::quit() {
 
 void PstoeditQtGui::updateOutputSuffixAndDriverSpecificOptionTab() {
 	const QString selectedFormat = formatSelector->currentText();
-	char tmpbuf[100];
-	std::strncpy(tmpbuf, selectedFormat.toStdString().c_str(), 99);
+	char* tmpbuf = cppstrdup(selectedFormat.toStdString().c_str());
 	char* colon2 = std::strrchr(tmpbuf, separatorInFormalList);
 	colon2++; // skip blank
 	*colon2 = '.';
@@ -395,6 +392,7 @@ void PstoeditQtGui::updateOutputSuffixAndDriverSpecificOptionTab() {
 		//driverOptions->showhelp(logStream, false, false);
 		driverSpecificOptionTab = createOptionTab(driverOptions, -1 /* means show all types */, "Driver specific options", driverName);
 	}
+	delete[] tmpbuf;
 }
 
 void PstoeditQtGui::getInputFiles() {
@@ -464,12 +462,12 @@ void PstoeditQtGui::startConversion() {
 		const QString selectedFormat = formatSelector->currentText();
 		//logStream << "format option from Combo Box has value " << selectedFormat.toStdString().c_str() << endl;
 		// if not set inside the generic dialog text field use the Combo Box value
-		char tmpbuf[100];
-		std::strncpy(tmpbuf, selectedFormat.toStdString().c_str(), 99);
+		char* tmpbuf = cppstrdup(selectedFormat.toStdString().c_str());
 		char* colon = std::strchr(tmpbuf, separatorInFormalList);
 		*colon = '\0';// copy part up to first '|'
 		//logStream << "tmpbuf is '" << tmpbuf << "'" << endl;
 		formatOption->copyValueFromString(tmpbuf);
+		delete[] tmpbuf;
 	}
 
 	if (verbose) {
@@ -489,7 +487,7 @@ void PstoeditQtGui::startConversion() {
 		logStream << "Running conversion of  " << infile_string.c_str() << endl;
 		future_for_conversion = QtConcurrent::run(&PstoeditQtGui::runConversion, this);
 		const int res = future_for_conversion.result();
-		logStream << "Finshed conversion of  " << infile_string.c_str() << " into " << outfile_string.c_str() << (res ? " with errors." : "") << endl;
+		logStream << "Finished conversion of  " << infile_string.c_str() << " into " << outfile_string.c_str() << (res ? " with errors." : "") << endl;
 		if (progress.wasCanceled() || !continue_conversion) {
 			break;
 		}
@@ -515,13 +513,21 @@ void PstoeditQtGui::startOrStopConversion() {
 }
 
 void PstoeditQtGui::SaveChangedOptions() {
-	ofstream out("changed_options.txt");
-	logStream << "Dumping all changed options:" << endl;
+	QString fileName = QFileDialog::getSaveFileName(this, 
+						tr("Save changed options"),
+						"", // Default directory is current working directory
+						tr("Text files (*.txt);;All (*.*)"));
+	if (fileName.isEmpty()) {
+		return;
+	}	
+	ofstream out(fileName.toStdString().c_str());
+	logStream << "Saving changed options into file: " << fileName.toStdString().c_str() << endl;
 	transferOptionValuesFromGui(); // transfer values from GUI to options
 	for (const auto& binder : widgetsToOptions) {
 		OptionBase* theOption = binder->theOption;
 		if (theOption->hasChangedValue()) {
-			logStream << "Option " << theOption->flag << " from " << binder->tab_index << " tab changed to value '" << GetValueOfOption(theOption).toStdString().c_str() << "'" << endl;
+			logStream << "Option " << theOption->flag << " from " << binder->tab_index << 
+				         " tab changed to value '" << GetValueOfOption(theOption).toStdString().c_str() << "'" << endl;
 			out << theOption->flag << endl << GetValueOfOption(theOption).toStdString().c_str() << endl;
 		}
 	}
@@ -536,8 +542,16 @@ void PstoeditQtGui::SaveChangedOptions() {
 }
 
 void PstoeditQtGui::LoadOptionsFromFile() {
-	ifstream opt_in("changed_options.txt");
-	logStream << "Loading options from file:" << endl;
+	QString fileName = QFileDialog::getOpenFileName(
+		this,
+		tr("Select file with options to load"),
+		"",// Directory to look in
+		tr("Text files (*.txt);;All (*.*)"));
+	if (fileName.isEmpty()) {
+		return;
+	}
+	ifstream opt_in(fileName.toStdString().c_str());
+	logStream << "Loading options from file: " << fileName.toStdString().c_str() << endl;
 	while (opt_in.good()) {
 		std::string flag;
 		std::getline(opt_in, flag);
@@ -550,6 +564,9 @@ void PstoeditQtGui::LoadOptionsFromFile() {
 		OptionBase* theOption = globaloptions->optionByFlag(flag.c_str());
 		if (theOption) {
 			theOption->copyValueFromString(value.c_str());
+			// Need to update the GUI widgets as well
+			transferOptionValueToGui(theOption);
+
 		} else {
 			logStream << "Warning: Option " << flag.c_str() << " not found in current options." << endl;
 		}

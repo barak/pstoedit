@@ -488,6 +488,17 @@ int pstoedit(int argc, const char *const argv[], ostream & errstream,
 		" : Copyright (C) 1993 - 2026 Wolfgang Glunz\n";
 	}
 
+	// some syntax checks for string options
+
+	// check that pagenumberformat contains only numbers
+    for (auto &ch : generalOptions.pagenumberformat()) {
+		if (!isdigit(ch)) {
+			cerr << "Illegal character '" << ch << "'in pagenumberformat option - only digits are allowed." << endl;
+			return 1;
+		}
+	}
+
+
 	//  handling of derived parameters
 
 	closerObject.fromgui = (bool)generalOptions.fromgui;
@@ -931,6 +942,8 @@ To get the pre 8.00 behaviour, either use -dNOEPS or run the file with (filename
 
 			if ((!outputdriver) || (!outputdriver->driverOK())) {
 				errstream << "Creation of driver failed " << endl;
+				delete [] nameOfOutputFilewithoutpercentD;
+				delete outputdriver;
 				return 1;
 			}
 
@@ -1120,9 +1133,6 @@ To get the pre 8.00 behaviour, either use -dNOEPS or run the file with (filename
 
 				inFileStream << "/pstoedit.replacementfont (" << generalOptions.replacementfont.value << ") def" << endl;
 				gsout = full_qualified_tempnam("psout");
-				// assert((gsin != gsout) && ("You seem to have a buggy version of tempnam" != 0));
-				// tempnam under older version of DJGPP are buggy
-				// see search for BUGGYTEMPNAME in this file !!
 				if (generalOptions.nameOfOutputFile) {
 					inFileStream << "/pstoedit.targetoutputfile (";
 					writeFileName(inFileStream, generalOptions.nameOfOutputFile);
@@ -1145,13 +1155,13 @@ To get the pre 8.00 behaviour, either use -dNOEPS or run the file with (filename
 				inFileStream << ") def" << endl;
 
 				if (generalOptions.nameOfIncludeFile.value.length()) {
-					ifstream filetest(generalOptions.nameOfIncludeFile.value.c_str());
-					if (!filetest) {
+					ifstream file_test(generalOptions.nameOfIncludeFile.value.c_str());
+					if (!file_test) {
 						errstream << "Could not open file " <<
 							generalOptions.nameOfIncludeFile.value << " for inclusion" << endl;
 						return 1;
 					}
-					filetest.close();
+					file_test.close();
 					inFileStream << "/pstoedit.nameOfIncludeFile  (";
 					writeFileName(inFileStream, generalOptions.nameOfIncludeFile.value.c_str());
 					inFileStream << ") def" << endl;
@@ -1398,7 +1408,7 @@ To get the pre 8.00 behaviour, either use -dNOEPS or run the file with (filename
 #endif
 				if (drivername == "ps2ai") {
 					// ps2ai needs special headers
-					commandline.addarg(gsinfilename.c_str());	// the first time to set the paramters for ps2ai.ps
+					commandline.addarg(gsinfilename.c_str());	// the first time to set the parameters for ps2ai.ps
 					commandline.addarg("ps2ai.ps");
 					commandline.addarg(gsinfilename.c_str());	// again, but this time it'll run the conversion
 				} else {

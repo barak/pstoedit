@@ -23,7 +23,7 @@
 // TODO: width & height done
 // text ?? space:preserve ?? special characters (done), color, 
 // image (done)
-// merged pathes - how to set the stroke and the fill params seperately ?
+// merged paths - how to set the stroke and the fill params separately ?
 //  (is linewidth == 0 in case of pure fill ? -> turn linewithd of 0 -> nostroke)
 // add an option to select the DTD - done
 // check title, and fill-rule params.
@@ -35,8 +35,9 @@
 #include I_fstream
 #include I_stdio
 #include I_stdlib
+#include <iomanip>
 
-#if (defined(unix) || defined(__unix__) || defined(_unix) || defined(__unix) || defined (NetBSD) ) && !defined(DJGPP)
+#if (defined(unix) || defined(__unix__) || defined(_unix) || defined(__unix) || defined (__APPLE__) || defined (NetBSD) ) && !defined(DJGPP)
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -194,7 +195,7 @@ const Symbolmapping Symbolmapping::symbolmapping[] = {
 	{"arrowup", 0xAD, "uarr", "&#8593;", Found},
 	{"arrowright", 0xAE, "rarr", "&#8594;", Found},
 	{"arrowdown", 0xAF, "darr", "&#8595;", Found},
-	{"degree", 0xB0, "??", "&#176;" /*"ø" */ , Found},
+	{"degree", 0xB0, "??", "&#176;" /* as with celsius */ , Found},
 	{"plusminus", 0xB1, "plusmn", "&#177;", Found},
 	{"second", 0xB2, "Prime", "&#8243;", Found},
 	{"greaterequal", 0xB3, "ge", "&#8805;", Found},
@@ -297,48 +298,36 @@ constructBase,
 clippathid(0)
 
 {
-	if (strcmp(driverdesc.symbolicname, "xaml") == 0) {
-		xaml = true ; 
-	} else {
-		xaml = false;
-	}
+	// outf << std::setprecision(5);
+	xaml = (strcmp(driverdesc.symbolicname, "xaml") == 0);
+
 	if (options->border_p < 0) {
 		errf << "border argument should be >= 0. Set to 0" << endl;
 		options->border_p = 0;
 	}
 	border =  (float) options->border_p * 0.01f;
 
-	if (xaml) {
+ 	if (xaml) {
 
 		outf << "<Page xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">" << endl;
 		outf << " <Viewbox Stretch=\"Uniform\">" << endl;
 
 	} else {
-	if (options->standalone) {
-		outf << "<?xml version=\"1.0\" standalone=\"yes\"?>" << endl;
-	} else {
-		outf << "<?xml version=\"1.0\" standalone=\"no\"?>" << endl;
-	}
-	if (options->withDTD) {
-		if (options->localDTD) {
-			outf << "<!DOCTYPE svg SYSTEM \"svg-19990812.dtd\">" << endl;
+		if (options->standalone) {
+			outf << "<?xml version=\"1.0\" standalone=\"yes\"?>" << endl;
 		} else {
-#if 0
-			outf << "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG August 1999//EN\"" << endl;
-			outf << "\"http://www.w3.org/Graphics/SVG/svg-19990812.dtd\">" << endl;
-#else
-
-			outf << "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 20000802//EN\"" << endl;
-			outf << "\"http://www.w3.org/TR/2000/CR-SVG-20000802/DTD/svg-20000802.dtd\">" << endl;
-#endif
+			outf << "<?xml version=\"1.0\" standalone=\"no\"?>" << endl;
 		}
-	}
+		if (options->withDTD) {
+			if (options->localDTD) {
+				outf << "<!DOCTYPE svg SYSTEM \"svg-19990812.dtd\">" << endl;
+			} else {
+
+				outf << "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 20000802//EN\"" << endl;
+				outf << "\"http://www.w3.org/TR/2000/CR-SVG-20000802/DTD/svg-20000802.dtd\">" << endl;
+			}
+		}
 	} 
-#if 0
-	<?xml version = "1.0" standalone =
-		"no" ? ><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20000802//EN"
-		"http://www.w3.org/TR/2000/CR-SVG-20000802/DTD/svg-20000802.dtd" >
-#endif
 }
 
 drvSVG::~drvSVG()
@@ -398,7 +387,7 @@ bool drvSVG::textIsWorthToPrint(const RSString& thetext) const
 
 void drvSVG::open_page()
 {
-	// const float framespace = 0.0f; //0.1f; // frame  for BB (as factor of height and witdth
+	// const float framespace = 0.0f; //0.1f; // frame  for BB (as factor of height and width
 	const BBox & bb = getCurrentBBox();
 	   
 	const RSString pagesize = getPageSize(); // returns "" if nothing is specified via -pagesize
@@ -411,8 +400,8 @@ void drvSVG::open_page()
 	} else {
 	if (paperinfo) {
 		const char * const unit = paperinfo->preferredunit == p_mm ? "mm" : "in";
-		const double pwidth = paperinfo->preferredunit == p_mm ? paperinfo->mmw : paperinfo->inw;
-		const double pheight = paperinfo->preferredunit == p_mm ? paperinfo->mmh : paperinfo->inh;
+		const double pwidth = paperinfo->preferredunit == p_mm ? paperinfo->mm_w : paperinfo->in_w;
+		const double pheight = paperinfo->preferredunit == p_mm ? paperinfo->mm_h : paperinfo->in_h;
 		outf << "<svg" <<
 		" width=\""  << pwidth  << unit << "\"" <<
 		" height=\"" << pheight << unit << "\"";

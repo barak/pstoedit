@@ -59,7 +59,7 @@ namespace {
                     sizeof(value) );
     }
 
-#ifdef _BIG_ENDIAN
+#ifdef PSTOEDIT_BIG_ENDIAN
 // taken from OpenOffice.org, sal/inc/osl/endian.h (LGPLed)
 # define MAKEWORD(bl, bh)    ((drvSVM::uInt16)((bl) & 0xFF) | (((drvSVM::uInt16)(bh) & 0xFF) << 8))
 # define LOBYTE(w)           ((drvSVM::uInt8)((drvSVM::uInt16)(w) & 0xFF))
@@ -838,7 +838,7 @@ void drvSVM::show_image(const PSImage& imageinfo)
 	// now transform image
 	for (long int y=0; y < height; y++) {
 		unsigned char* currOutput = &output[scanlineLen * y];
-		unsigned char* currMaskOutput = &outputMask[maskScanlineLen * y] - 1;
+		unsigned char* const maskRow = &outputMask[maskScanlineLen * y];
 
 		for (long int x=0; x < width; x++) {
 			// now transform from device coordinate space to image space
@@ -848,6 +848,9 @@ void drvSVM::show_image(const PSImage& imageinfo)
 			// round to integers
 			const long int sourceX = (long int) (currPoint.x() + .5);
 			const long int sourceY = (long int) (currPoint.y() + .5);
+
+            // the mask byte holding the bit for pixel x (8 pixels per byte)
+            unsigned char * const currMaskOutputptr = maskRow + (x >> 3L);
 
 			// is the pixel within source bitmap bounds?
 			if (sourceX >= 0L && (unsigned long) sourceX < imageinfo.width &&
@@ -887,9 +890,9 @@ void drvSVM::show_image(const PSImage& imageinfo)
 					}
 					break;
 
-                    default: 
-                        assert (0 && "Unexpected bitmap format");
-                        break;
+                default:
+                    assert (0 && "Unexpected bitmap format");
+                    break;
 				}
 
 				// set color triple
@@ -897,25 +900,18 @@ void drvSVM::show_image(const PSImage& imageinfo)
 				*currOutput++ = g;
 				*currOutput++ = r;
 
-                if( (x & 7L) == 0 )
-                    ++currMaskOutput;
-
                 // set mask to opaque
-                *currMaskOutput &= ~(1L << (7L - (x & 7L)));
-			}
-            else
-            {
+                *currMaskOutputptr &= ~(1L << (7L - (x & 7L)));
+
+			} else {
                 // pixel outside source bitmap bounds - set to
                 // white/transparent
 				*currOutput++ = 255;
 				*currOutput++ = 255;
 				*currOutput++ = 255;
 
-                if( (x & 7L) == 0 )
-                    ++currMaskOutput;
-
                 // set mask to transparent
-                *currMaskOutput |= 1L << (7L - (x & 7L));
+                *currMaskOutputptr |= 1L << (7L - (x & 7L));
             }
 		}
 	}
@@ -1055,7 +1051,7 @@ static DriverDescriptionT < drvSVM > D_svm("svm",
 										   true,	// backend supports text
 										   DriverDescription::imageformat::memoryeps,  // no support for PNG file images
 										   DriverDescription::opentype::normalopen, // we open output file ourselves
-										   false,	// if format supports multiple pages in one file (DEFINETELY not) 
+										   false,	// if format supports multiple pages in one file (DEFINITELY not) 
 										   true     // clipping
 										   );
  

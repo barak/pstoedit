@@ -36,7 +36,7 @@
 #define M_PI		3.14159265358979323846
 #endif
 
-#if defined(_BIG_ENDIAN)
+#if defined(PSTOEDIT_BIG_ENDIAN)
 WORD LittleEndian_Word(WORD w)
 {
 	union {
@@ -75,7 +75,7 @@ constexpr DWORD32 LittleEndian_Dword32(DWORD32 dw)
 {
 	return dw;
 }
-#endif /* defined(_BIG_ENDIAN) */
+#endif /* defined(PSTOEDIT_BIG_ENDIAN) */
 
 
 //
@@ -1416,7 +1416,7 @@ static DriverDescriptionT < drvWMF > D_wmf("wmf", "MS Windows Metafile", "","wmf
 										   true,	// backend supports text
 										   DriverDescription::imageformat::memoryeps,	// no support for PNG file images
 										   DriverDescription::opentype::noopen,	// we open output file ourselves
-										   false,	// if format supports multiple pages in one file (DEFINETELY not) 
+										   false,	// if format supports multiple pages in one file (DEFINITELY not) 
 										   false  /*clipping */ 
 										   );
 #endif
@@ -1439,7 +1439,7 @@ static DriverDescriptionT < drvWMF > D_emf("emf", "Enhanced MS Windows Metafile"
 										   true,	// backend supports text
 										   DriverDescription::imageformat::memoryeps,	// no support for PNG file images
 										   DriverDescription::opentype::noopen,	// we open output file ourselves
-										   false,	// if format supports multiple pages in one file (DEFINETELY not) 
+										   false,	// if format supports multiple pages in one file (DEFINITELY not) 
 										   false  /*clipping */
 										   );
  
